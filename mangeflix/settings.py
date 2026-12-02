@@ -15,6 +15,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 import dj_database_url
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,26 +25,44 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 load_dotenv(BASE_DIR / ".env")
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY", "chave-apenas-para-desenvolvimento")
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = [
- "localhost",
- "127.0.0.1",
- ".up.railway.app",
-]
+SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
 
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-CSRF_TRUSTED_ORIGINS = [
- "https://*.up.railway.app",
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,.up.railway.app",
+    ).split(",")
+    if host.strip()
 ]
 
+CORS_ALLOWED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.environ.get(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
+    *[
+        origin.strip()
+        for origin in os.environ.get("CORS_ALLOWED_ORIGIN_REGEXES", "").split(",")
+        if origin.strip()
+    ],
+]
 
-
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://*.up.railway.app",
+    ).split(",")
+    if origin.strip()
+]
 # Application definition
 
 INSTALLED_APPS = [
@@ -57,11 +76,6 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',
     'filmes',
-]
-
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
 ]
 
 REST_FRAMEWORK = {
@@ -108,16 +122,11 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mangeflix.wsgi.application'
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 DATABASES = {
     'default': dj_database_url.config(

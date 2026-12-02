@@ -1,1 +1,1 @@
-web: gunicorn loja.wsgi:application --bind 0.0.0.0:$PORT
+web: python manage.py migrate --noinput && python manage.py seed_catalog && python manage.py collectstatic --noinput && gunicorn mangeflix.wsgi:application --bind 0.0.0.0:$PORT

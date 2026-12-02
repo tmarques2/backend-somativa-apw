@@ -14,13 +14,14 @@ def home(request):
 router = DefaultRouter()
 router.register(r'generos', GeneroViewSet)
 router.register(r'filmes', FilmeViewSet)
-router.register(r'favoritos', FavoritoViewSet)
+router.register(r'favoritos', FavoritoViewSet, basename='favorito')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
     path('', home),
-    path('api/usuarios/cadastrar/',CadastroUsuarioView.as_view(), name = 'cadastrar_usuario'),
+    path('api/usuarios/cadastro/', CadastroUsuarioView.as_view(), name='cadastro_usuario'),
+    path('api/usuarios/cadastrar/', CadastroUsuarioView.as_view(), name='cadastrar_usuario'),
     
     # Login - gera Access Token e Refresh Token 
     path('api/token/',
